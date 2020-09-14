@@ -1,0 +1,12 @@
+main: net.novaplay.skywarsReloaded.SkyWars
+name: "SlyWars"
+api: ["1.0.0"]
+version: "1.0"
+author: "Ragnok123"
+depend: ["NovaCore"]
+load: POSTWORLD
+commands:
+ sw:
+   description: "SkyWars"
+ hub:
+   description: "Transfer to hub"
