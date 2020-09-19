@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import cn.nukkit.Player;
+import cn.nukkit.Server;
 import cn.nukkit.block.Block;
 import cn.nukkit.item.Item;
 import cn.nukkit.level.Level;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.scheduler.Task;
+import net.novaplay.api.minigames.IArena;
 import net.novaplay.core.Lang;
 import net.novaplay.core.bossbar.BossBar;
 import net.novaplay.core.player.NPlayer;
@@ -23,7 +25,7 @@ import net.novaplay.skywarsReloaded.maps.GameType;
 import net.novaplay.skywarsReloaded.util.Chest;
 import net.novaplay.skywarsReloaded.util.ChestItem;
 
-public class Arena{
+public class Arena implements IArena{
 
 	public static int WAITING_FOR_PLAYERS = 0;
 	public static int COUNTDOWN = 1;
@@ -131,10 +133,33 @@ public class Arena{
 	public void voteScoreboard(Player p) {
 		
 	}
+	/*
+	 * 	    SkyWars
+	 * 	>> GameType
+	 *  >> INSANE
+	 *  
+	 *  >> Kit: NONE
+	 *  
+	 *    www.nova-play.eu
+	 */
 	
 	public void gameScoreboard(Player p) {
 		
 	}
+	/**
+	 * 	   ---Map: mapicka--
+	 *  >> Players(Teams) remains		10/9
+	 *  >> 0							9/8
+	 *  								8/7
+	 *  >> Kills						7/6	
+	 *  >> 0							6/5
+	 *  								5/4
+	 *  >> Team: YELLOW					4
+	 *  >> Chest refill in: 00:05		3
+	 *  >> Kit: NONE					2
+	 *  								1
+	 *    www.nova-play.eu				0
+	 */
 	
 	
 	public boolean game(Player player) {
@@ -242,16 +267,16 @@ public class Arena{
 						SkyWars.getPrefix("a")+"Игрок "+attacker.getGameNick() + " &aраздавил игрока " + targeter.getGameNick() + " &aв хороший коктейль"
 					}));
 				});
-				//if(attacker.getGameData().hasKit()) {
-				//	attacker.getGameData().getKit().kill(damager,target);
-				//}
+				if(attacker.getGameData().hasKit()) {
+					attacker.getGameData().getKit().kill(damager,target);
+				}
 				NPlayer dat = attacker.getBaseData();
 				dat.addMoney(5);
 				dat.addExperience(5);
-				//attacker.addKills(1);
-				//attacker.addRound(1);
+				attacker.getGameData().addKills(1);
 				if(a.gameType == GameType.NORMAL_RANKED || a.gameType == GameType.INSANE_RANKED) {
 					//here is ranked stuff...
+					attacker.getGameData().addExperience(1);
 				}
 				//targeter.getGameData().damager = null;
 				//attacker.getGameData().target = null;
@@ -275,6 +300,41 @@ public class Arena{
 		target.getInventory().clearAll();
 		//a.leave(target,"lobby");
 		//player.addLoses(1);
+	}
+
+	@Override
+	public int getMinPlayers() {
+		return 2;
+	}
+
+	@Override
+	public int getMaxPlayers() {
+		int num = 0;
+		switch(this.gameType) {
+		case NORMAL:
+		case INSANE:
+		case NORMAL_RANKED:
+		case INSANE_RANKED:
+		case LUCKY:
+			num = 8;
+			break;
+		case LUCKY_TEAM:
+			
+			break;
+		}
+		return num;
+	}
+
+	@Override
+	public void leaveArena(Player p) {
+	}
+
+	@Override
+	public void leave(Player p, String cause) {
+	}
+
+	@Override
+	public void addSpectator(Player p) {
 	}
 
 }
