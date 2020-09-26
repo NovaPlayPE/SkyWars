@@ -7,6 +7,5 @@ public enum GameType {
 	NORMAL_RANKED,
 	INSANE_RANKED,
 	LUCKY,
-	LUCKY_TEAM
 	
 }

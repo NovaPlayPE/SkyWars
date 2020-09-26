@@ -6,9 +6,9 @@ import cn.nukkit.level.format.FullChunk;
 import cn.nukkit.nbt.tag.CompoundTag;
 import cn.nukkit.network.protocol.AddPlayerPacket;
 import cn.nukkit.network.protocol.DataPacket;
-import net.novaplay.core.entity.LobbyNPC;
+import net.novaplay.core.entity.BasicNPC;
 
-public class NPC extends LobbyNPC {
+public class NPC extends BasicNPC {
 
 	public NPC(FullChunk chunk, CompoundTag nbt) {
 		super(chunk, nbt);

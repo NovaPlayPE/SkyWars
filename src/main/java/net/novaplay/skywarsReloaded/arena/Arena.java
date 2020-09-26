@@ -22,6 +22,7 @@ import net.novaplay.skywarsReloaded.arena.voting.VotingMap;
 import net.novaplay.skywarsReloaded.manager.SkyWarsManager;
 import net.novaplay.skywarsReloaded.maps.ArenaData;
 import net.novaplay.skywarsReloaded.maps.GameType;
+import net.novaplay.skywarsReloaded.maps.PlayerType;
 import net.novaplay.skywarsReloaded.util.Chest;
 import net.novaplay.skywarsReloaded.util.ChestItem;
 
@@ -48,6 +49,7 @@ public class Arena implements IArena{
 	
 	public SkyWarsManager skywars;
 	public GameType gameType;
+	public PlayerType playerType;
 	public String[] maps;
 	
 	public ArenaData data;
@@ -58,10 +60,11 @@ public class Arena implements IArena{
 	
 	public ArrayList<Vector3> openedChests = new ArrayList<Vector3>();
 	
-	public Arena(SkyWarsManager skywars, String id, GameType gameType, String[] maps) {
+	public Arena(SkyWarsManager skywars, String id, GameType gameType, PlayerType playerType, String[] maps) {
 		this.skywars = skywars;
 		this.id = id;
 		this.gameType = gameType;
+		this.playerType = playerType;
 		this.maps = maps;
 		this.bossBar = new BossBar();
 		this.timer = new Timer(this);
@@ -310,16 +313,18 @@ public class Arena implements IArena{
 	@Override
 	public int getMaxPlayers() {
 		int num = 0;
-		switch(this.gameType) {
-		case NORMAL:
-		case INSANE:
-		case NORMAL_RANKED:
-		case INSANE_RANKED:
-		case LUCKY:
+		switch(this.playerType) {
+		case SOLO:
 			num = 8;
 			break;
-		case LUCKY_TEAM:
-			
+		case DUOS:
+			num = 16;
+			break;
+		case TRIOS: 
+			num = 12;
+			break;
+		case SQUADS:
+			num = 16;;
 			break;
 		}
 		return num;

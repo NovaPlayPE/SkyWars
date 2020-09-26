@@ -38,7 +38,7 @@ import cn.nukkit.utils.Config;
 import net.novaplay.core.Lang;
 import net.novaplay.core.NovaCore;
 import net.novaplay.core.bossbar.BossBar;
-import net.novaplay.core.entity.LobbyNPC;
+import net.novaplay.core.entity.BasicNPC;
 import net.novaplay.core.player.NPlayer;
 import net.novaplay.core.server.ServerType;
 import net.novaplay.core.utils.ActivableItem;
@@ -225,9 +225,9 @@ public class SkyWars extends PluginBase implements Listener{
 	public void joinToArena(EntityDamageEvent ev) {
 		if(ev instanceof EntityDamageByEntityEvent) {
 			EntityDamageByEntityEvent e = (EntityDamageByEntityEvent)ev;
-			if(e.getEntity() instanceof LobbyNPC) {
+			if(e.getEntity() instanceof BasicNPC) {
 				e.setCancelled();
-				LobbyNPC lobbyNpc = (LobbyNPC)e.getEntity();
+				BasicNPC lobbyNpc = (BasicNPC)e.getEntity();
 				Player p = (Player)e.getDamager();
 				SWPlayer d = getPlayer(p);
 				if(lobbyNpc.getNpcId().equals("kit")) {
