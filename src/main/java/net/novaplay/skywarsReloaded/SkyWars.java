@@ -37,10 +37,10 @@ import cn.nukkit.scheduler.NukkitRunnable;
 import cn.nukkit.utils.Config;
 import net.novaplay.core.Lang;
 import net.novaplay.core.NovaCore;
+import net.novaplay.core.Settings;
 import net.novaplay.core.bossbar.BossBar;
 import net.novaplay.core.entity.BasicNPC;
 import net.novaplay.core.player.NPlayer;
-import net.novaplay.core.server.ServerType;
 import net.novaplay.core.utils.ActivableItem;
 import net.novaplay.skywarsReloaded.arena.Arena;
 import net.novaplay.skywarsReloaded.manager.SkyWarsManager;
@@ -104,7 +104,7 @@ public class SkyWars extends PluginBase implements Listener{
 	}
 	
 	public String getBarText() {
-		return "§a"+NovaCore.getInstance().getNserver().getId() + "§7| §fPlayers: §b"+String.valueOf(getServer().getOnlinePlayers().size());
+		return "§a"+Settings.SERVER_ID + "§7| §fPlayers: §b"+String.valueOf(getServer().getOnlinePlayers().size());
 	}
 	
 	@EventHandler
@@ -295,8 +295,6 @@ public class SkyWars extends PluginBase implements Listener{
 			return GameType.INSANE_RANKED;
 		} else if(str.equals("lucky")) {
 			return GameType.LUCKY;
-		} else if(str.equals("lucky_t")) {
-			return GameType.LUCKY_TEAM;
 		}
 		return GameType.NORMAL;
 	}
@@ -318,9 +316,6 @@ public class SkyWars extends PluginBase implements Listener{
 			break;
 		case "lucky":
 			regime = "§l§eLUCKY\n§7TAP TO JOIN";
-			break;
-		case "lucky_t":
-			regime = "§l§eLUCKY TEAM\n§7TAP TO JOIN";
 			break;
 		}
 		return regime;

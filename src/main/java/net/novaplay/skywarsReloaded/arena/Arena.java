@@ -307,6 +307,21 @@ public class Arena implements IArena{
 
 	@Override
 	public int getMinPlayers() {
+		int num = 2;
+		switch(this.playerType) {
+		case SOLO:
+			num = 2;
+			break;
+		case DUOS:
+			num = 4;
+			break;
+		case TRIOS:
+			num = 6;
+			break;
+		case SQUADS:
+			num = 8;
+			break;
+		}
 		return 2;
 	}
 

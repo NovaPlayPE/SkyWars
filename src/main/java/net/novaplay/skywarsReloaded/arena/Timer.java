@@ -24,13 +24,13 @@ public class Timer extends Task {
 	
 	public void gameTimer() {
 		if(this.arena.PHASE == 0) {
-			if(this.arena.players.size() > 1) {
+			if(this.arena.players.size() >= this.arena.getMinPlayers()) {
 				this.arena.PHASE = 1;
 				this.arena.time = 30;
 			}
 		} if(this.arena.PHASE == 1) {
 			this.arena.time--;
-			if(this.arena.players.size() <= 1) {
+			if(this.arena.players.size() < this.arena.getMinPlayers()) {
 				this.arena.PHASE = 0;
 				this.arena.time = 30;
 			} else {
