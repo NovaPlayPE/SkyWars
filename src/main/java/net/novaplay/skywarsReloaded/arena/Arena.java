@@ -25,6 +25,10 @@ import net.novaplay.skywarsReloaded.maps.GameType;
 import net.novaplay.skywarsReloaded.maps.PlayerType;
 import net.novaplay.skywarsReloaded.util.Chest;
 import net.novaplay.skywarsReloaded.util.ChestItem;
+import ru.ragnok123.gtscoreboard.scoreboard.Criteria;
+import ru.ragnok123.gtscoreboard.scoreboard.DisplaySlot;
+import ru.ragnok123.gtscoreboard.scoreboard.Scoreboard;
+import ru.ragnok123.gtscoreboard.scoreboard.ScoreboardObjective;
 
 public class Arena implements IArena{
 
@@ -147,6 +151,24 @@ public class Arena implements IArena{
 	 */
 	
 	public void gameScoreboard(Player p) {
+		String kitName = SkyWars.getPlayer(p).getGameData().getKit() != null ? SkyWars.getPlayer(p).getGameData().getKit().getName() :
+			Lang.send(p, new String[] {
+				"NONE",
+				"ОТСУТСТВУЕТ"
+			});
+	
+		Scoreboard board = new Scoreboard();
+		ScoreboardObjective obj = board.registerNewObjective(this.id, Criteria.DUMMY);
+		obj.setDisplaySlot(DisplaySlot.SIDEBAR);
+		obj.setDisplayName(Lang.send(p, new String[] {"&c---&2Map: &e%0&c---", "&c---&2Карта: &e%0&c---"}, new String[] {this.map}));
+		if(this.playerType == PlayerType.SOLO) {
+			
+		} else {
+			
+		}
+		obj.registerScore("2", Lang.send(p, new String[] {"&7>> &fKit: &b%0", "&7>> &fКласс: &b%0"}, new String[] {kitName}),2);
+		obj.registerScore("1", " ", 1);
+		obj.registerScore("0", "  §ewww.nova-play.eu", 0);
 		
 	}
 	/**
