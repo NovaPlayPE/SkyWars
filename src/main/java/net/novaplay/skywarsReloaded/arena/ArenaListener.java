@@ -9,7 +9,7 @@ import cn.nukkit.event.entity.EntityDamageByEntityEvent;
 import cn.nukkit.event.entity.EntityDamageEvent;
 import cn.nukkit.event.player.PlayerInteractEvent;
 import cn.nukkit.item.Item;
-import net.novaplay.core.Lang;
+import net.novaplay.core.lang.Lang;
 import net.novaplay.core.player.NPlayer;
 import net.novaplay.skywarsReloaded.SWPlayer;
 import net.novaplay.skywarsReloaded.SkyWars;

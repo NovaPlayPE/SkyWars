@@ -3,7 +3,7 @@ package net.novaplay.skywarsReloaded.arena;
 import cn.nukkit.Player;
 import cn.nukkit.item.Item;
 import cn.nukkit.scheduler.Task;
-import net.novaplay.core.Lang;
+import net.novaplay.core.lang.Lang;
 import net.novaplay.skywarsReloaded.SWPlayer;
 import net.novaplay.skywarsReloaded.SkyWars;
 import net.novaplay.skywarsReloaded.arena.object.GameData;

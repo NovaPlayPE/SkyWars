@@ -2,7 +2,7 @@ package net.novaplay.skywarsReloaded.arena.object;
 
 import net.novaplay.api.kits.Kit;
 import net.novaplay.api.player.IGameData;
-import net.novaplay.core.Lang;
+import net.novaplay.core.lang.Lang;
 import net.novaplay.skywarsReloaded.SWPlayer;
 import net.novaplay.skywarsReloaded.SkyWars;
 import lombok.Getter;
