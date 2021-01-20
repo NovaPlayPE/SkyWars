@@ -2,6 +2,7 @@ package net.novaplay.skywarsReloaded;
 
 import net.novaplay.core.NovaCore;
 import net.novaplay.core.player.*;
+import net.novaplay.core.player.name.DisplayName;
 import net.novaplay.api.player.GamePlayer;
 import net.novaplay.callback.MySQLCallback;
 import net.novaplay.skywarsReloaded.arena.Arena;
@@ -103,11 +104,10 @@ public class SWPlayer implements GamePlayer{
 		DisplayName display = getBaseData().getDisplayManager();
 		display.setSuffix(getPrefix());
 		display.setLevelVisible(true);
-		display.setRankVisible(getBaseData().hasRankWhileFake());
+		display.setRankVisible(getBaseData().getFakeManager().checkRank());
 		display.setColorVisible(false);
-		display.setName(getBaseData().getPlayerName());
-		getPlayer().setDisplayName(display.getFinalFormat());
-		getPlayer().setNameTag(getPlayer().getDisplayName());
+		display.setName(getBaseData().getName());
+		getBaseData().getNickManager().updateNametag();
 	}
 
 	@Override
@@ -116,12 +116,11 @@ public class SWPlayer implements GamePlayer{
 		DisplayName display = getBaseData().getDisplayManager();
 		display.setSuffix(getPrefix());
 		display.setLevelVisible(false);
-		display.setRankVisible(getBaseData().hasRankWhileFake());
+		display.setRankVisible(getBaseData().getFakeManager().checkRank());
 		display.setColorVisible(true);
 		display.setColor(stringColor);
-		display.setName(getBaseData().getPlayerName());
-		getPlayer().setDisplayName(display.getFinalFormat());
-		getPlayer().setNameTag(getPlayer().getDisplayName());
+		display.setName(getBaseData().getName());
+		getBaseData().getNickManager().updateNametag();
 	}
 	
 	public String getPrefix() {
