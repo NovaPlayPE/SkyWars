@@ -30,7 +30,7 @@ import ru.ragnok123.gtscoreboard.scoreboard.DisplaySlot;
 import ru.ragnok123.gtscoreboard.scoreboard.Scoreboard;
 import ru.ragnok123.gtscoreboard.scoreboard.ScoreboardObjective;
 
-public class Arena implements IArena{
+public class Arena extends IArena{
 
 	public static int WAITING_FOR_PLAYERS = 0;
 	public static int COUNTDOWN = 1;
@@ -377,6 +377,12 @@ public class Arena implements IArena{
 
 	@Override
 	public void addSpectator(Player p) {
+	}
+
+	@Override
+	public int getId() {
+		// TODO Auto-generated method stub
+		return 0;
 	}
 
 }

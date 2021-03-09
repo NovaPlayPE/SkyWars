@@ -2,10 +2,11 @@ package net.novaplay.skywarsReloaded.maps;
 
 public enum GameType {
 	
-	NORMAL,
-	INSANE,
-	NORMAL_RANKED,
-	INSANE_RANKED,
+	NORMAL_SOLO,
+	NORMAL_DOUBLES,
+	RANKED_SOLO,
+	RANKED_DOUBLES,
 	LUCKY,
+	ISLANDS
 	
 }

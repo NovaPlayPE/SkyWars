@@ -1,71 +1,70 @@
 package net.novaplay.skywarsReloaded.manager;
 
+import java.io.File;
 import java.util.*;
 
 import cn.nukkit.math.Vector3;
+import cn.nukkit.utils.Config;
+import net.novaplay.api.minigames.ArenaManager;
+import net.novaplay.api.minigames.Minigame;
+import net.novaplay.common.social.Party;
+import net.novaplay.skywarsReloaded.SkyWars;
 import net.novaplay.skywarsReloaded.arena.Arena;
 import net.novaplay.skywarsReloaded.arena.object.Team;
 import net.novaplay.skywarsReloaded.arena.object.TeamSettings;
 import net.novaplay.skywarsReloaded.maps.ArenaData;
+import net.novaplay.skywarsReloaded.maps.ArenaLoader;
 import net.novaplay.skywarsReloaded.maps.GameType;
 import net.novaplay.skywarsReloaded.maps.PlayerType;
 
-public class SkyWarsManager {
+public class SkyWarsManager extends ArenaManager{
 
-	public ArrayList<Arena> arenas = new ArrayList<Arena>();
-	public HashMap<GameType, HashMap<String, ArenaData>> maps = new HashMap<GameType, HashMap<String,ArenaData>>();
-	
-	public SkyWarsManager() {
-		registerArenas();
-		registerListener();
-		registerMapsData();
+	public SkyWarsManager(Minigame plugin) {
+		super(plugin);
+		// TODO Auto-generated constructor stub
 	}
-	
-	public void registerArenas() {
-		registerArena("normal_1", GameType.NORMAL, PlayerType.SOLO, new String[] {"arena1"});
-		registerArena("normal_2", GameType.NORMAL, PlayerType.SOLO,new String[] {"arena1"});
-		registerArena("normal_3", GameType.NORMAL, PlayerType.SOLO,new String[] {"arena1"});
-		registerArena("normal_4", GameType.NORMAL, PlayerType.DUOS,new String[] {"arena1"});
-		registerArena("normal_5", GameType.NORMAL, PlayerType.DUOS,new String[] {"arena1"});
-		registerArena("normal_6", GameType.NORMAL, PlayerType.DUOS,new String[] {"arena1"});
-		registerArena("normal_7", GameType.NORMAL, PlayerType.TRIOS,new String[] {"arena1"});
-		registerArena("normal_8", GameType.NORMAL, PlayerType.TRIOS,new String[] {"arena1"});
-		registerArena("normal_9", GameType.NORMAL, PlayerType.TRIOS,new String[] {"arena1"});
-		registerArena("normal_10", GameType.NORMAL, PlayerType.SQUADS,new String[] {"arena1"});
-		registerArena("normal_11", GameType.NORMAL, PlayerType.SQUADS,new String[] {"arena1"});
-		registerArena("normal_12", GameType.NORMAL, PlayerType.SQUADS,new String[] {"arena1"});
-		
-		registerArena("insane_1", GameType.INSANE, PlayerType.SOLO,new String[] {"arena1"});
-		registerArena("insane_2", GameType.INSANE, PlayerType.SOLO,new String[] {"arena1"});
-		registerArena("insane_3", GameType.INSANE, PlayerType.SOLO,new String[] {"arena1"});
-		registerArena("insane_4", GameType.INSANE, PlayerType.DUOS,new String[] {"arena1"});
-		registerArena("insane_5", GameType.INSANE, PlayerType.DUOS,new String[] {"arena1"});
-		registerArena("insane_6", GameType.INSANE, PlayerType.DUOS,new String[] {"arena1"});
-		registerArena("insane_7", GameType.INSANE, PlayerType.TRIOS,new String[] {"arena1"});
-		registerArena("insane_8", GameType.INSANE, PlayerType.TRIOS,new String[] {"arena1"});
-		registerArena("insane_9", GameType.INSANE, PlayerType.TRIOS,new String[] {"arena1"});
-		registerArena("insane_10", GameType.INSANE, PlayerType.SQUADS,new String[] {"arena1"});
-		registerArena("insane_11", GameType.INSANE, PlayerType.SQUADS,new String[] {"arena1"});
-		registerArena("insane_12", GameType.INSANE, PlayerType.SQUADS,new String[] {"arena1"});
-	}
-	
+
+	@Override
 	public void registerListener() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void loadMaps() {
+		File file = new File(SkyWars.get().getDataFolder() + "/arenas.yml");
+		Config cfg = new Config(file, Config.YAML);
+		
+		if(!file.exists()) {
+			ArrayList<String> a = new ArrayList<String>();
+			a.add("swTest1"); a.add("swTest2");
+			cfg.set("arenas",a);
+			cfg.save();
+		}
+		
+		ArrayList<String> mapy = (ArrayList<String>)cfg.getStringList("arenas");
+		for(String mapa : mapy) {
+			ArenaData data = ArenaLoader.loadArenaData(mapa);
+			maps.put(mapa, data);
+		}
 		
 	}
 	
-	public void registerMapsData() {
-		ArenaData arena1_normal = new ArenaData("arena1",8){{
-			isSolo = true;
-			addTeam(new Team(TeamSettings.WHITE, new Vector3(0,0,0),1));
-		}};
-		
-		HashMap<String,ArenaData> NORMAL_MAPS = new HashMap<String,ArenaData>();
-		NORMAL_MAPS.put("arena1", arena1_normal);
-		
-		this.maps.put(GameType.NORMAL, NORMAL_MAPS);
+	public Arena generateArena(GameType type) {
+		return null;
 	}
 	
-	public void registerArena(String id, GameType gameType, PlayerType playerType, String[] maps) {
-		this.arenas.add(new Arena(this,id,gameType,playerType,maps));
+	public Arena getAvailableArena(GameType type) {
+		return null;
 	}
+	
+	public Arena getAvailableArena(GameType type, Party party) {
+		return null;
+	}
+	
+	public ArrayList<String> getRandomMaps(GameType type){
+		return null;
+	}
+
+	
 }

@@ -35,6 +35,7 @@ import cn.nukkit.network.protocol.SetLocalPlayerAsInitializedPacket;
 import cn.nukkit.plugin.PluginBase;
 import cn.nukkit.scheduler.NukkitRunnable;
 import cn.nukkit.utils.Config;
+import net.novaplay.api.minigames.Minigame;
 import net.novaplay.core.NovaCore;
 import net.novaplay.core.Settings;
 import net.novaplay.core.bossbar.BossBar;
@@ -55,7 +56,7 @@ import ru.ragnok123.menuAPI.form.impl.SimpleFormMenu;
 import ru.ragnok123.menuAPI.form.impl.elements.Button;
 import ru.ragnok123.menuAPI.form.impl.response.ButtonResponse;
 
-public class SkyWars extends PluginBase implements Listener{
+public class SkyWars extends Minigame implements Listener{
 	
 	public static SkyWars instance;
 	public static String prefix = "§f[§bSky§fWars] ";
