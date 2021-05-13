@@ -10,7 +10,7 @@ import cn.nukkit.item.Item;
 import cn.nukkit.level.Level;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.scheduler.Task;
-import net.novaplay.api.minigames.IArena;
+import net.novaplay.api.minigames.arena.IArena;
 import net.novaplay.core.bossbar.BossBar;
 import net.novaplay.core.lang.Lang;
 import net.novaplay.core.player.NPlayer;

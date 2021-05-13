@@ -5,8 +5,8 @@ import java.util.*;
 
 import cn.nukkit.math.Vector3;
 import cn.nukkit.utils.Config;
-import net.novaplay.api.minigames.ArenaManager;
 import net.novaplay.api.minigames.Minigame;
+import net.novaplay.api.minigames.arena.ArenaManager;
 import net.novaplay.common.social.Party;
 import net.novaplay.skywarsReloaded.SkyWars;
 import net.novaplay.skywarsReloaded.arena.Arena;
