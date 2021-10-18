@@ -59,7 +59,7 @@ import ru.ragnok123.menuAPI.form.impl.response.ButtonResponse;
 public class SkyWars extends Minigame implements Listener{
 	
 	public static SkyWars instance;
-	public static String prefix = "§f[§bSky§fWars] ";
+	public String prefix = "§f[§bSky§fWars] ";
 	public static BossBar mainBar;
 	
 	public SkyWarsManager swManager;
@@ -76,7 +76,7 @@ public class SkyWars extends Minigame implements Listener{
 		worldMgr = new ArenaWorldManager();
 	}
 	
-	public static String getPrefix(String s) {
+	public String getPrefix(String s) {
 		return prefix + " §" +s;
 	}
 	
@@ -108,22 +108,6 @@ public class SkyWars extends Minigame implements Listener{
 		return "§a"+Settings.SERVER_ID + "§7| §fPlayers: §b"+String.valueOf(getServer().getOnlinePlayers().size());
 	}
 	
-	@EventHandler
-	public void preLogin(PlayerLoginEvent e) {
-		Player p = e.getPlayer();
-		SWPlayer d = new SWPlayer(p);
-		try {
-			new NukkitRunnable() {
-				public void run() {
-					d.setBaseData(NovaCore.getPlayer(p.getName()));
-					addPlayer(p,d);
-					if(!d.isRegistered()) {
-						d.createData();
-					}
-				}
-			}.runTaskLater(this, 10);
-		}catch(NullPointerException ex) {}
-	}
 	
 	@SuppressWarnings("deprecation")
 	@EventHandler
@@ -222,7 +206,7 @@ public class SkyWars extends Minigame implements Listener{
 		}));
 	}
 	
-	@EventHandler
+/*	@EventHandler
 	public void joinToArena(EntityDamageEvent ev) {
 		if(ev instanceof EntityDamageByEntityEvent) {
 			EntityDamageByEntityEvent e = (EntityDamageByEntityEvent)ev;
@@ -257,7 +241,7 @@ public class SkyWars extends Minigame implements Listener{
 				menu.show(p);
 			}
 		}
-	}
+	}*/
 	
 	@EventHandler
 	public void antiRain(WeatherChangeEvent e) {
@@ -284,7 +268,7 @@ public class SkyWars extends Minigame implements Listener{
 		}
 		return status;
 	}
-	
+	/*
 	public GameType getTypeByString(String str) {
 		if(str.equals("normal")) {
 			return GameType.NORMAL;
@@ -298,7 +282,7 @@ public class SkyWars extends Minigame implements Listener{
 			return GameType.LUCKY;
 		}
 		return GameType.NORMAL;
-	}
+	}*/
 	
 	public String getNpcMode(String mode) {
 		String regime = "";
@@ -344,6 +328,36 @@ public class SkyWars extends Minigame implements Listener{
 						.putByteArray("GeometryData",pos.getSkin().getGeometryData().getBytes(StandardCharsets.UTF_8)))
 				.putBoolean("Sneak", pos.isSneaking());
 		return nbt;
+	}
+
+	@Override
+	public String getPrefix() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public void handleSpawn(Player p, boolean join) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void loadMinigame() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void loadModes() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public String getMinigameCommand() {
+		// TODO Auto-generated method stub
+		return null;
 	}
 	
 }

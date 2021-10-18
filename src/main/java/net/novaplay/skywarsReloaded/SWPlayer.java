@@ -9,6 +9,7 @@ import net.novaplay.skywarsReloaded.arena.Arena;
 import net.novaplay.skywarsReloaded.arena.object.GameData;
 import net.novaplay.skywarsReloaded.kit.KitManager;
 import ru.ragnok123.gtscoreboard.scoreboard.Scoreboard;
+import ru.ragnok123.sqlNukkitLib.utils.Pair;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.*;
@@ -17,7 +18,7 @@ import java.util.*;
 import cn.nukkit.Player;
 import cn.nukkit.utils.TextFormat;
 
-public class SWPlayer implements GamePlayer{
+public class SWPlayer extends GamePlayer{
 
 	@Getter
 	@Setter
@@ -47,11 +48,6 @@ public class SWPlayer implements GamePlayer{
 	public KitManager kitMgr = null;
 	
 	@Getter
-	private Player player = null;
-	@Setter
-	private NPlayer baseData = null; 
-	
-	@Getter
 	@Setter
 	public Scoreboard mainBoard = null;
 	
@@ -67,30 +63,27 @@ public class SWPlayer implements GamePlayer{
 	}
 	
 	public SWPlayer(Player player) {
-		this.player = player;
+		super(player);
+	}
+	
+	@Override
+	public void loadData() {
 		this.kitMgr = new KitManager(this.player);
-		NovaCore.getInstance().mysql.fetchData(new MySQLCallback<HashMap<String,Object>>(){
-			@Override
-			public void accept(HashMap<String, Object> map) {
-				if(!map.isEmpty()) {
-					isRegistered = true;
-					rank = (String)map.get("rank");
-					exp = (int)map.get("exp");
-					games = (int)map.get("games");
-					wins = (int)map.get("wins");
-					kills = (int)map.get("kills");
-					deaths = (int)map.get("deaths");
-					topKills = (int)map.get("topKills");
-				} else {
-					isRegistered = false;
-				}
+		NovaCore.getDatabase().select("sw_stats", "nickname", player.getName().toLowerCase(), map -> {
+			if(!map.isEmpty()) {
+				isRegistered = true;
+				rank = (String)map.get("rank");
+				exp = (int)map.get("exp");
+				games = (int)map.get("games");
+				wins = (int)map.get("wins");
+				kills = (int)map.get("kills");
+				deaths = (int)map.get("deaths");
+				topKills = (int)map.get("topKills");
+				kitMgr.loadData();
+			} else {
+				createData();
 			}
-
-			@Override
-			public void fail(Throwable cause) {}
-			
-		}, player.getName().toLowerCase(), "sw_stats");
-		
+		});
 	}
 	
 	
@@ -157,8 +150,18 @@ public class SWPlayer implements GamePlayer{
 	
 	
 	public void createData() {
-		NovaCore.getInstance().mysql.updateData("INSERT INTO `sw_stats` (`nickname`,`rank`,`wins`,`kills`,`deaths`,`games`,`exp`,`topKills`) VALUES ('"+getPlayer().getName().toLowerCase()+"','"+UNRANKED+"','0','0','0','0','0','0')");
-		NovaCore.getInstance().mysql.updateData("INSERT INTO `sw_kits`(`nickname`, `builder`, `archer`, `jumper`, `knight`, `enderman`, `blower`) VALUES ('" + getPlayer().getName().toLowerCase() + "', 'false','false','false','false','false','false')");
+		NovaCore.getDatabase().insert("sw_stats", new Pair[] {
+				new Pair("nickname", player.getName().toLowerCase()),
+				new Pair("rank", UNRANKED),
+				new Pair("wins", 0),
+				new Pair("kills", 0),
+				new Pair("deaths", 0),
+				new Pair("games", 0),
+				new Pair("exp", 0),
+				new Pair("topKills", 0)
+		});
+		NovaCore.getDatabase().insert("sw_kits", new Pair[] {new Pair("nickname", player.getName().toLowerCase())});
+		//NovaCore.getInstance().mysql.updateData("INSERT INTO `sw_kits`(`nickname`, `builder`, `archer`, `jumper`, `knight`, `enderman`, `blower`) VALUES ('" + getPlayer().getName().toLowerCase() + "', 'false','false','false','false','false','false')");
 	}
 	
 	public void save() {
@@ -171,11 +174,11 @@ public class SWPlayer implements GamePlayer{
 		stats.put("deaths",deaths);
 		stats.put("topKills",topKills);
 		
-		NovaCore.getInstance().mysql.updateData("UPDATE `sw_stats` SET `rank`='"+rank+"' WHERE `nickname`='"+nick+"'");
+		NovaCore.getDatabase().update("sw_stats","nickname", nick, new Pair[] {new Pair("rank", rank)});
 		for(Map.Entry<String,Integer> entry : stats.entrySet()) {
 			String key = entry.getKey();
 			Integer value = entry.getValue();
-			NovaCore.getInstance().mysql.updateData("UPDATE `sw_stats` set `"+key+"`='"+value+"' WHERE `nickname`='"+nick+"'");
+			NovaCore.getDatabase().update("sw_stats","nickname", nick, new Pair[] {new Pair(key, value)});
 		}
 		
 		kitMgr.save();
