@@ -28,7 +28,7 @@ public class KitManager extends BaseKitManager{
 
 	@Override
 	public String getPrefix(String c) {
-		return SkyWars.getPrefix(c);
+		return SkyWars.get().getPrefix(c);
 	}
 
 	@Override

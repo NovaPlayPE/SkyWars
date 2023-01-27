@@ -46,7 +46,6 @@ import net.novaplay.core.utils.ActivableItem;
 import net.novaplay.skywarsReloaded.arena.Arena;
 import net.novaplay.skywarsReloaded.manager.SkyWarsManager;
 import net.novaplay.skywarsReloaded.manager.world.ArenaWorldManager;
-import net.novaplay.skywarsReloaded.maps.GameType;
 import ru.ragnok123.gtscoreboard.GTScoreboard;
 import ru.ragnok123.gtscoreboard.scoreboard.Criteria;
 import ru.ragnok123.gtscoreboard.scoreboard.DisplaySlot;
@@ -56,7 +55,7 @@ import ru.ragnok123.menuAPI.form.impl.SimpleFormMenu;
 import ru.ragnok123.menuAPI.form.impl.elements.Button;
 import ru.ragnok123.menuAPI.form.impl.response.ButtonResponse;
 
-public class SkyWars extends Minigame implements Listener{
+public class SkyWars extends Minigame{
 	
 	public static SkyWars instance;
 	public String prefix = "§f[§bSky§fWars] ";
@@ -337,7 +336,7 @@ public class SkyWars extends Minigame implements Listener{
 	}
 
 	@Override
-	public void handleSpawn(Player p, boolean join) {
+	public void handleSpawn(Player p, SpawnReason join) {
 		// TODO Auto-generated method stub
 		
 	}

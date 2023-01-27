@@ -7,15 +7,15 @@ import cn.nukkit.math.Vector3;
 import cn.nukkit.utils.Config;
 import net.novaplay.api.minigames.Minigame;
 import net.novaplay.api.minigames.arena.ArenaManager;
+import net.novaplay.api.minigames.arena.ArenaParameters;
+import net.novaplay.api.minigames.arena.IArena;
 import net.novaplay.common.social.Party;
+import net.novaplay.skywarsReloaded.SWType;
 import net.novaplay.skywarsReloaded.SkyWars;
 import net.novaplay.skywarsReloaded.arena.Arena;
 import net.novaplay.skywarsReloaded.arena.object.Team;
-import net.novaplay.skywarsReloaded.arena.object.TeamSettings;
 import net.novaplay.skywarsReloaded.maps.ArenaData;
 import net.novaplay.skywarsReloaded.maps.ArenaLoader;
-import net.novaplay.skywarsReloaded.maps.GameType;
-import net.novaplay.skywarsReloaded.maps.PlayerType;
 
 public class SkyWarsManager extends ArenaManager{
 
@@ -50,19 +50,24 @@ public class SkyWarsManager extends ArenaManager{
 		
 	}
 	
-	public Arena generateArena(GameType type) {
+	public Arena generateArena(SWType type) {
 		return null;
 	}
 	
-	public Arena getAvailableArena(GameType type) {
+	public Arena getAvailableArena(SWType type) {
 		return null;
 	}
 	
-	public Arena getAvailableArena(GameType type, Party party) {
+	public Arena getAvailableArena(SWType type, Party party) {
 		return null;
 	}
 	
-	public ArrayList<String> getRandomMaps(GameType type){
+	public ArrayList<String> getRandomMaps(SWType type){
+		return null;
+	}
+
+	@Override
+	public IArena generateNewArena(ArenaParameters params) {
 		return null;
 	}
 

@@ -12,8 +12,8 @@ import cn.nukkit.item.Item;
 import net.novaplay.core.lang.Lang;
 import net.novaplay.core.player.NPlayer;
 import net.novaplay.skywarsReloaded.SWPlayer;
+import net.novaplay.skywarsReloaded.SWType;
 import net.novaplay.skywarsReloaded.SkyWars;
-import net.novaplay.skywarsReloaded.maps.GameType;
 
 public class ArenaListener implements Listener {
 	

@@ -15,6 +15,10 @@ public class Chest {
 		this.vector.add(0,1.5,0);
 	}
 	
+	public void dropChest() {
+		
+	}
+	
 	public int mt_rand(int min, int max) {
  		return (int) (Math.random()*(max-min))+min;
  	}

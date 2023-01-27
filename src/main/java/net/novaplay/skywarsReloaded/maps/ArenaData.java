@@ -6,14 +6,15 @@ import java.util.HashMap;
 import cn.nukkit.level.Level;
 import cn.nukkit.math.Vector3;
 import net.novaplay.api.minigames.IArenaData;
+import net.novaplay.skywarsReloaded.SWType;
 import net.novaplay.skywarsReloaded.arena.object.Team;
 
 public class ArenaData implements IArenaData{
 	
 	private String id;
 	private String author;
-	private GameType type;
-	private ArrayList<Team> teams = new ArrayList<Team>();
+	private SWType type;
+	public ArrayList<Team> teams = new ArrayList<Team>();
 	public int maxPlayers;
 	
 	public ArenaData(String id, int maxPlayers) {
@@ -21,11 +22,11 @@ public class ArenaData implements IArenaData{
 		this.maxPlayers = maxPlayers;
 	}
 	
-	public void setGameType(GameType type) {
+	public void setGameType(SWType type) {
 		this.type = type;
 	}
 	
-	public GameType getGameType() {
+	public SWType getGameType() {
 		return this.type;
 	}
 	

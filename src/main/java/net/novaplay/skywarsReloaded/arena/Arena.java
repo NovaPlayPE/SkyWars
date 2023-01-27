@@ -11,18 +11,22 @@ import cn.nukkit.level.Level;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.scheduler.Task;
 import net.novaplay.api.minigames.arena.IArena;
+import net.novaplay.api.minigames.arena.ITeamArena;
+import net.novaplay.api.minigames.arena.MapType;
+import net.novaplay.api.minigames.voting.VotingManager;
+import net.novaplay.api.minigames.voting.VotingMap;
+import net.novaplay.api.player.GamePlayer;
 import net.novaplay.core.bossbar.BossBar;
 import net.novaplay.core.lang.Lang;
 import net.novaplay.core.player.NPlayer;
+import net.novaplay.core.utils.Chance;
+import net.novaplay.core.utils.ChanceAPI;
 import net.novaplay.skywarsReloaded.SWPlayer;
+import net.novaplay.skywarsReloaded.SWType;
 import net.novaplay.skywarsReloaded.SkyWars;
 import net.novaplay.skywarsReloaded.arena.object.Team;
-import net.novaplay.skywarsReloaded.arena.voting.VotingManager;
-import net.novaplay.skywarsReloaded.arena.voting.VotingMap;
 import net.novaplay.skywarsReloaded.manager.SkyWarsManager;
 import net.novaplay.skywarsReloaded.maps.ArenaData;
-import net.novaplay.skywarsReloaded.maps.GameType;
-import net.novaplay.skywarsReloaded.maps.PlayerType;
 import net.novaplay.skywarsReloaded.util.Chest;
 import net.novaplay.skywarsReloaded.util.ChestItem;
 import ru.ragnok123.gtscoreboard.scoreboard.Criteria;
@@ -30,7 +34,7 @@ import ru.ragnok123.gtscoreboard.scoreboard.DisplaySlot;
 import ru.ragnok123.gtscoreboard.scoreboard.Scoreboard;
 import ru.ragnok123.gtscoreboard.scoreboard.ScoreboardObjective;
 
-public class Arena extends IArena{
+public class Arena extends ITeamArena{
 
 	public static int WAITING_FOR_PLAYERS = 0;
 	public static int COUNTDOWN = 1;
@@ -51,10 +55,7 @@ public class Arena extends IArena{
 	public String waitLobby = "wait_lobby";
 	public BossBar bossBar;
 	
-	public SkyWarsManager skywars;
-	public GameType gameType;
-	public PlayerType playerType;
-	public String[] maps;
+	public ArrayList<String> maps;
 	
 	public ArenaData data;
 	public ArrayList<Team> aliveTeams = new ArrayList<Team>();
@@ -64,11 +65,8 @@ public class Arena extends IArena{
 	
 	public ArrayList<Vector3> openedChests = new ArrayList<Vector3>();
 	
-	public Arena(SkyWarsManager skywars, String id, GameType gameType, PlayerType playerType, String[] maps) {
-		this.skywars = skywars;
-		this.id = id;
-		this.gameType = gameType;
-		this.playerType = playerType;
+	public Arena(SkyWarsManager skywars, SWParams params, int id, ArrayList<String> maps) {
+		super(skywars, params, id);
 		this.maps = maps;
 		this.bossBar = new BossBar();
 		this.timer = new Timer(this);
@@ -83,7 +81,7 @@ public class Arena extends IArena{
 		this.map = mapName;
 		
 		loadArenaLevel();
-		loadArenaData(this.skywars.maps.get(this.gameType).get(this.map));
+		loadArenaData((ArenaData)this.getGameManager().maps.get(this.map));
 		
 		this.voting.end();
 		
@@ -161,11 +159,6 @@ public class Arena extends IArena{
 		ScoreboardObjective obj = board.registerNewObjective(this.id, Criteria.DUMMY);
 		obj.setDisplaySlot(DisplaySlot.SIDEBAR);
 		obj.setDisplayName(Lang.send(p, new String[] {"&c---&2Map: &e%0&c---", "&c---&2Карта: &e%0&c---"}, new String[] {this.map}));
-		if(this.playerType == PlayerType.SOLO) {
-			
-		} else {
-			
-		}
 		obj.registerScore("2", Lang.send(p, new String[] {"&7>> &fKit: &b%0", "&7>> &fКласс: &b%0"}, new String[] {kitName}),2);
 		obj.registerScore("1", " ", 1);
 		obj.registerScore("0", "  §ewww.nova-play.eu", 0);
@@ -214,17 +207,20 @@ public class Arena extends IArena{
 	public void dropItem(Block chest) {
 		Chest c = new Chest(chest.asVector3f().asVector3());
 		Level l = chest.getLevel();
-		if(gameType == GameType.NORMAL || gameType == GameType.NORMAL_RANKED) {
-			ChestItem[] helmet = new ChestItem[] {
-					new ChestItem(Item.get(Item.AIR),90),
-					new ChestItem(Item.get(Item.AIR),85),
-					new ChestItem(Item.get(Item.AIR),80),
-					new ChestItem(Item.get(Item.LEATHER_CAP),75),
-					new ChestItem(Item.get(Item.CHAIN_HELMET),59),
-					new ChestItem(Item.get(Item.IRON_HELMET), 46),
-					new ChestItem(Item.get(Item.GOLD_HELMET),34),
-					new ChestItem(Item.get(Item.IRON_HELMET),19),
-					new ChestItem(Item.get(Item.DIAMOND_HELMET),9)
+		if(((SWParams)getParameters()).getSkyWarsMode() == SWType.NORMAL || ((SWParams)getParameters()).getSkyWarsMode() == SWType.RANKED) {
+			ChanceAPI api = new ChanceAPI();
+			api.add(new Chance[] {
+					new Chance(Item.get(Item.AIR),90),
+					new Chance(Item.get(Item.AIR),85),
+					new Chance(Item.get(Item.AIR),80),
+					new Chance(Item.get(Item.LEATHER_CAP), 75),
+					new Chance(Item.get(Item.CHAIN_HELMET), 59),
+					new Chance(Item.get(Item.IRON_HELMET), 46),
+					new Chance(Item.get(Item.GOLD_HELMET), 34),
+					new Chance(Item.get(Item.IRON_HELMET), 29),
+					new Chance(Item.get(Item.DIAMOND_HELMET), 24),
+					new Chance(Item.get(Item.NETHERITE_HELMET), 20)
+			});
 			};
 			ChestItem[] chestplate = new ChestItem[] {
 					new ChestItem(Item.get(Item.AIR),90),
@@ -266,15 +262,12 @@ public class Arena extends IArena{
 			};
 			
 			
-			c.generateRandomHelmet(l,helmet);
+			//c.generateRandomHelmet(l,helmet);
 			c.generateRandomChestplate(l,chestplate);
 			c.generateRandomLeggings(l, pants);
 			c.generateRandomBoots(l,boots);
 			
 			c.generateRandomWeapon(l, bow);
-		} else if(gameType == GameType.INSANE || gameType == GameType.INSANE_RANKED) {
-			
-		}
 	}
 	
 	public void kill(Player target, Arena a, String reason) {
@@ -288,8 +281,8 @@ public class Arena extends IArena{
 			if(reason.equals("kill")) {
 				players.forEach((s,p) -> {
 					p.sendMessage(Lang.send(p, new String[] {
-						SkyWars.getPrefix("a")+"Player "+attacker.getGameNick() + " &asmashed player " + targeter.getGameNick() + " &ainto cocktail",	
-						SkyWars.getPrefix("a")+"Игрок "+attacker.getGameNick() + " &aраздавил игрока " + targeter.getGameNick() + " &aв хороший коктейль"
+						//SkyWars.getPrefix("a")+"Player "+attacker.getGameNick() + " &asmashed player " + targeter.getGameNick() + " &ainto cocktail",	
+						//SkyWars.getPrefix("a")+"Игрок "+attacker.getGameNick() + " &aраздавил игрока " + targeter.getGameNick() + " &aв хороший коктейль"
 					}));
 				});
 				if(attacker.getGameData().hasKit()) {
@@ -299,10 +292,10 @@ public class Arena extends IArena{
 				dat.addMoney(5);
 				dat.addExperience(5);
 				attacker.getGameData().addKills(1);
-				if(a.gameType == GameType.NORMAL_RANKED || a.gameType == GameType.INSANE_RANKED) {
+				//if(a.gameType == SWType.NORMAL_RANKED || a.gameType == SWType.INSANE_RANKED) {
 					//here is ranked stuff...
-					attacker.getGameData().addExperience(1);
-				}
+				//	attacker.getGameData().addExperience(1);
+				//}
 				//targeter.getGameData().damager = null;
 				//attacker.getGameData().target = null;
 			}
@@ -312,8 +305,8 @@ public class Arena extends IArena{
 		if(reason.equals("void")) {
 			players.forEach((s,p) -> {
 				p.sendMessage(Lang.send(p, new String[] {
-						SkyWars.getPrefix("a") + "Player "+ player.getGameNick() + " &ajust died, continue fight",
-						SkyWars.getPrefix("a") + "Игрок "+ player.getGameNick() + " &aчто-то приуныл, продолжайте сражаться"
+						//SkyWars.getPrefix("a") + "Player "+ player.getGameNick() + " &ajust died, continue fight",
+						//SkyWars.getPrefix("a") + "Игрок "+ player.getGameNick() + " &aчто-то приуныл, продолжайте сражаться"
 				}));
 			});
 		}
@@ -329,42 +322,25 @@ public class Arena extends IArena{
 
 	@Override
 	public int getMinPlayers() {
-		int num = 2;
-		switch(this.playerType) {
-		case SOLO:
-			num = 2;
-			break;
-		case DUOS:
-			num = 4;
-			break;
-		case TRIOS:
-			num = 6;
-			break;
-		case SQUADS:
-			num = 8;
-			break;
-		}
+
 		return 2;
 	}
 
 	@Override
 	public int getMaxPlayers() {
-		int num = 0;
-		switch(this.playerType) {
-		case SOLO:
-			num = 8;
+		int i = 2;
+		switch(((SWParams)getParameters()).getMapType()) {
+			case SOLO:
+				i = 12;
 			break;
-		case DUOS:
-			num = 16;
+			case DOUBLES:
+				i = 24;
 			break;
-		case TRIOS: 
-			num = 12;
-			break;
-		case SQUADS:
-			num = 16;;
-			break;
+			case SQUADS:
+				i = 16;
+				break;
 		}
-		return num;
+		return i;
 	}
 
 	@Override
@@ -375,14 +351,29 @@ public class Arena extends IArena{
 	public void leave(Player p, String cause) {
 	}
 
-	@Override
-	public void addSpectator(Player p) {
-	}
 
 	@Override
 	public int getId() {
 		// TODO Auto-generated method stub
 		return 0;
+	}
+
+	@Override
+	public void destroyCompletely() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void initGameData(GamePlayer p) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void processSpawn(Player p, GamePlayer pl) {
+		// TODO Auto-generated method stub
+		
 	}
 
 }

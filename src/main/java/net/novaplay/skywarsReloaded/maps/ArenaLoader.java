@@ -15,7 +15,7 @@ public class ArenaLoader {
 		Config config = new Config(SkyWars.get().getDataFolder() + "/arenas/" + worldname + ".yml", Config.YAML);
 		String author = config.getString("author");
 		int maxPlayers = config.getInt("maxPlayers");
-		String gtyp = config.getString("type");
+		String mapType = config.getString("type");
 		
 		ArenaData data = new ArenaData(worldname, maxPlayers);
 		data.setAuthor(author);

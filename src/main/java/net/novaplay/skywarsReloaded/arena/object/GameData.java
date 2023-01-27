@@ -40,13 +40,13 @@ public class GameData implements IGameData{
 		if(v) {
 			kit = getPlayer().kitMgr.getKit(id);
 			getPlayer().getPlayer().sendMessage(Lang.send(getPlayer().getPlayer(), new String[] {
-					SkyWars.getPrefix("a")+"You chose kit &b" + id,
-					SkyWars.getPrefix("a")+"Ты выюрал класс &b" + id
+					SkyWars.get().getPrefix("a")+"You chose kit &b" + id,
+					SkyWars.get().getPrefix("a")+"Ты выюрал класс &b" + id
 				}));
 		} else {
 			getPlayer().getPlayer().sendMessage(Lang.send(getPlayer().getPlayer(), new String[] {
-					SkyWars.getPrefix("a")+"Sorry, but you don't have bought this kit",
-					SkyWars.getPrefix("a")+"Извините, но у вас не куплен данный класс"
+					SkyWars.get().getPrefix("a")+"Sorry, but you don't have bought this kit",
+					SkyWars.get().getPrefix("a")+"Извините, но у вас не куплен данный класс"
 				}));
 		}
 	}
@@ -58,6 +58,12 @@ public class GameData implements IGameData{
 			getPlayer().setTopKills(getKills());
 		}
 		getPlayer().addExperience(getExperience());
+	}
+
+	@Override
+	public boolean isDead() {
+		// TODO Auto-generated method stub
+		return false;
 	}
 	
 	
