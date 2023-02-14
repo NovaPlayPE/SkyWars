@@ -1,0 +1,16 @@
+//Settings
+
+0 [SETTINGS]
+1 solo/doubles/squads/mega              12,24,16 or x players
+2 maxplayers
+
+// Author
+0 [AUTHOR]
+1 Ragnok123
+
+// teams
+0 red
+1 maxplayers
+
+// additions
+0 loot

@@ -7,9 +7,9 @@ import cn.nukkit.Player;
 import cn.nukkit.math.Vector3;
 import lombok.Getter;
 import lombok.Setter;
-import net.novaplay.api.minigames.TeamSettings;
+import net.novaplay.api.minigames.team.TeamSettings;
 
-public class Team extends net.novaplay.api.minigames.Team{
+public class Team extends net.novaplay.api.minigames.team.Team{
 
 	public Team(TeamSettings settings, Vector3 pos, int maxPlayers) {
 		super(settings, pos, maxPlayers);

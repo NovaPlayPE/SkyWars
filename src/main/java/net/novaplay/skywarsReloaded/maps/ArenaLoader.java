@@ -5,7 +5,7 @@ import java.util.Map;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.utils.Config;
 import cn.nukkit.utils.ConfigSection;
-import net.novaplay.api.minigames.TeamSettings;
+import net.novaplay.api.minigames.team.TeamSettings;
 import net.novaplay.skywarsReloaded.SkyWars;
 import net.novaplay.skywarsReloaded.arena.object.Team;
 
