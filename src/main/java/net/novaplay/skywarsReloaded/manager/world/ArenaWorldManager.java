@@ -12,7 +12,7 @@ public class ArenaWorldManager {
 	public ArenaWorldManager() {
 	}
 
-	public void restartArena(String worldname, String id) throws IOException {
+	public void restartArena(String worldname, int id) throws IOException {
 		deleteWorld(worldname,id);
 		copyWorld(worldname, id);
 	}
@@ -27,7 +27,7 @@ public class ArenaWorldManager {
 		}
 	}
 
-	public void copyWorld(String worldname, String id) {
+	public void copyWorld(String worldname, int id) {
     	try {
     		Server server = Server.getInstance();
     		File from = new File(server.getDataPath() + "/arenas/" + worldname);
@@ -38,7 +38,7 @@ public class ArenaWorldManager {
 		}
     }
 
-	public void deleteWorld(String worldname, String id) {
+	public void deleteWorld(String worldname, int id) {
 		try {
 			File dir = new File(Server.getInstance().getDataPath() + "/worlds/" + worldname + "_" + id);
 			FileUtils.deleteDirectory(dir);

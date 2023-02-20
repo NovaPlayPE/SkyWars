@@ -36,5 +36,24 @@ public class SWParams extends ArenaParameters {
 		}
 		return type+"AND"+mapType.getStringMode();
 	}
+	
+	public String getMode() {
+		String type = "";
+		switch(skyWarsMode) {
+		case NORMAL:
+			type = "normal";
+			break;
+		case RANKED:
+			type = "ranked";
+			break;
+		case LUCKY:
+			type = "lucky";
+			break;
+		case ISLANDS:
+			type = "islands";
+			break;
+		}
+		return type.toUpperCase() + " " + mapType.getStringMode();
+	}
 
 }

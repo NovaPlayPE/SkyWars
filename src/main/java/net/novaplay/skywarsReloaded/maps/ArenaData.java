@@ -49,5 +49,10 @@ public class ArenaData implements IArenaData{
 	public ArrayList<Team> getTeams(){
 		return this.teams;
 	}
+	
+	public Object clone() throws CloneNotSupportedException
+    {
+        return super.clone();
+    }
 
 }

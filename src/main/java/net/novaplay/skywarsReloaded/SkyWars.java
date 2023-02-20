@@ -36,13 +36,13 @@ import cn.nukkit.plugin.PluginBase;
 import cn.nukkit.scheduler.NukkitRunnable;
 import cn.nukkit.utils.Config;
 import net.novaplay.api.minigames.Minigame;
+import net.novaplay.api.utils.ActivableItem;
 import net.novaplay.core.NovaCore;
 import net.novaplay.core.Settings;
 import net.novaplay.core.bossbar.BossBar;
 import net.novaplay.core.entity.BasicNPC;
 import net.novaplay.core.lang.Lang;
 import net.novaplay.core.player.NPlayer;
-import net.novaplay.core.utils.ActivableItem;
 import net.novaplay.skywarsReloaded.arena.Arena;
 import net.novaplay.skywarsReloaded.manager.SkyWarsManager;
 import net.novaplay.skywarsReloaded.manager.world.ArenaWorldManager;
@@ -59,6 +59,7 @@ public class SkyWars extends Minigame{
 	
 	public static SkyWars instance;
 	public String prefix = "§f[§bSky§fWars] ";
+	public static String boardDisplay = "§l§bSKY§fWARS";
 	public static BossBar mainBar;
 	
 	public SkyWarsManager swManager;

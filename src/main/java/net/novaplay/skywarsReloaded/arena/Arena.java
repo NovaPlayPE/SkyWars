@@ -1,5 +1,6 @@
 package net.novaplay.skywarsReloaded.arena;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -10,17 +11,19 @@ import cn.nukkit.item.Item;
 import cn.nukkit.level.Level;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.scheduler.Task;
+import cn.nukkit.utils.TextFormat;
 import net.novaplay.api.minigames.arena.IArena;
 import net.novaplay.api.minigames.arena.ITeamArena;
 import net.novaplay.api.minigames.arena.MapType;
 import net.novaplay.api.minigames.voting.VotingManager;
 import net.novaplay.api.minigames.voting.VotingMap;
 import net.novaplay.api.player.GamePlayer;
+import net.novaplay.api.utils.Chance;
+import net.novaplay.api.utils.ChanceAPI;
+import net.novaplay.core.NovaCore;
 import net.novaplay.core.bossbar.BossBar;
 import net.novaplay.core.lang.Lang;
 import net.novaplay.core.player.NPlayer;
-import net.novaplay.core.utils.Chance;
-import net.novaplay.core.utils.ChanceAPI;
 import net.novaplay.skywarsReloaded.SWPlayer;
 import net.novaplay.skywarsReloaded.SWType;
 import net.novaplay.skywarsReloaded.SkyWars;
@@ -35,20 +38,11 @@ import ru.ragnok123.gtscoreboard.scoreboard.Scoreboard;
 import ru.ragnok123.gtscoreboard.scoreboard.ScoreboardObjective;
 
 public class Arena extends ITeamArena{
-
-	public static int WAITING_FOR_PLAYERS = 0;
-	public static int COUNTDOWN = 1;
-	public static int ANTI_DAMAGE = 2;
-	public static int GAME = 3;
-	public static int FINAL = 4;
-	public static int POST_GAME = 5;
 	
-	public int PHASE = 0;
-	public int time;
+	public static String MODE_SOLO = "solo";
+	public static String MODE_DOUBLES = "doubles";
+	public static String MODE_SQUADS = "squads";
 	
-	public String id;
-	public HashMap<String, Player> players = new HashMap<String, Player>();
-	public HashMap<String,Player> spectators = new HashMap<String,Player>();
 	public int maxPlayers = 16;
 	public String map = "Voting";
 	public Level level;
@@ -59,11 +53,9 @@ public class Arena extends ITeamArena{
 	
 	public ArenaData data;
 	public ArrayList<Team> aliveTeams = new ArrayList<Team>();
-	public Task timer; 
+	public Task timer = null; 
 	
 	public VotingManager voting;
-	
-	public ArrayList<Vector3> openedChests = new ArrayList<Vector3>();
 	
 	public Arena(SkyWarsManager skywars, SWParams params, int id, ArrayList<String> maps) {
 		super(skywars, params, id);
@@ -73,6 +65,11 @@ public class Arena extends ITeamArena{
 		this.voting = new VotingManager(this);
 		this.voting.addMaps(this.maps);
 		this.voting.run();
+		try {
+			SkyWars.get().worldMgr.restartArena(this.waitLobby, this.id);
+			Server.getInstance().loadLevel(this.waitLobby + "_" + id);
+		} catch (IOException e) {
+		}
 	}
 	
 	public void selectLevel() {
@@ -84,15 +81,6 @@ public class Arena extends ITeamArena{
 		loadArenaData((ArenaData)this.getGameManager().maps.get(this.map));
 		
 		this.voting.end();
-		
-	}
-	
-	public void reload() {
-		aliveTeams = new ArrayList<Team>();
-		level.unload();
-		
-		map = "Voting";
-		level = null;
 		
 	}
 	
@@ -136,27 +124,59 @@ public class Arena extends ITeamArena{
 	}
 	
 	public void voteScoreboard(Player p) {
-		
+		Scoreboard board = new Scoreboard();
+		ScoreboardObjective obj = board.registerNewObjective("sw_" + this.id, Criteria.DUMMY);
+		obj.setDisplaySlot(DisplaySlot.SIDEBAR);
+		obj.setDisplayName(SkyWars.boardDisplay);
+		obj.registerScore("8", Lang.send(p, new String[] {"&fPlayers: &a%0/%1", "&fИгроков: &a%0/%1"}, new String[] {
+				String.valueOf(this.players.size()), String.valueOf(getMaxPlayers()) 
+		}), 8);
+		obj.registerScore("7", "    ", 7);
+		obj.registerScore("6", Lang.send(p, new String[] {"&fMode: &a%0", "&fРежим: &a%0"}, new String[] {((SWParams)getParameters()).getMode()}),6);
+		obj.registerScore("5", "   ", 5);
+		obj.registerScore("4", Lang.send(p, new String[] { "&fStarting in &a60s", "&fНачало через &a60с" }),4);
+		obj.registerScore("3", "  ", 3);
+		obj.registerScore("2", Lang.send(p, new String[] {"&fKit: &cNONE", "&fКласс: &cОТСУТСТВУЕТ"}),2);
+		obj.registerScore("1", " ", 1);
+		obj.registerScore("0", NovaCore.webScore, 0);
+		board.addUpdater(b -> {
+			String kitName = SkyWars.getPlayer(p).getGameData().getKit() != null ? TextFormat.GREEN + SkyWars.getPlayer(p).getGameData().getKit().getName() :
+				Lang.send(p, new String[] {
+					"&cNONE",
+					"&cОТСУТСТВУЕТ"
+			});
+			
+			obj.setScoreText("8", Lang.send(p, new String[] {"&fPlayers: &a%0/%1", "&fИгроков: &a%0/%1"}, new String[] {
+				String.valueOf(this.players.size()), String.valueOf(getMaxPlayers()) 
+			}));
+			obj.setScoreText("4", Lang.send(p, new String[] { "&fStarting in &a%0s", "&fНачало через &a%0с"}, new String[] {
+					String.valueOf(this.time)
+			}));
+			obj.setScoreText("2", Lang.send(p, new String[] {"&fKit: %0", "&fКласс: %0"}, new String[] {kitName}));
+		});
 	}
 	/*
 	 * 	    SkyWars
-	 * 	>> GameType
-	 *  >> INSANE
+	 * 	Players: 1/16
+	 * 
+	 * 	Mode: INSANE
 	 *  
-	 *  >> Kit: NONE
+	 *  Starting in: 30s
+	 *  
+	 *  Kit: NONE
 	 *  
 	 *    www.nova-play.eu
 	 */
 	
 	public void gameScoreboard(Player p) {
-		String kitName = SkyWars.getPlayer(p).getGameData().getKit() != null ? SkyWars.getPlayer(p).getGameData().getKit().getName() :
+		String kitName = SkyWars.getPlayer(p).getGameData().getKit() != null ? TextFormat.GREEN + SkyWars.getPlayer(p).getGameData().getKit().getName() :
 			Lang.send(p, new String[] {
-				"NONE",
-				"ОТСУТСТВУЕТ"
-			});
+				"&cNONE",
+				"&cОТСУТСТВУЕТ"
+		});
 	
 		Scoreboard board = new Scoreboard();
-		ScoreboardObjective obj = board.registerNewObjective(this.id, Criteria.DUMMY);
+		ScoreboardObjective obj = board.registerNewObjective("sw_" + this.id, Criteria.DUMMY);
 		obj.setDisplaySlot(DisplaySlot.SIDEBAR);
 		obj.setDisplayName(Lang.send(p, new String[] {"&c---&2Map: &e%0&c---", "&c---&2Карта: &e%0&c---"}, new String[] {this.map}));
 		obj.registerScore("2", Lang.send(p, new String[] {"&7>> &fKit: &b%0", "&7>> &fКласс: &b%0"}, new String[] {kitName}),2);
@@ -322,7 +342,6 @@ public class Arena extends ITeamArena{
 
 	@Override
 	public int getMinPlayers() {
-
 		return 2;
 	}
 
@@ -372,6 +391,12 @@ public class Arena extends ITeamArena{
 
 	@Override
 	public void processSpawn(Player p, GamePlayer pl) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void proccessSpectator(Player p, GamePlayer pl) {
 		// TODO Auto-generated method stub
 		
 	}
