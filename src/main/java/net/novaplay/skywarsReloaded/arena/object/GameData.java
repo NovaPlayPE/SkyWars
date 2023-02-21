@@ -18,6 +18,8 @@ public class GameData implements IGameData{
 	public int kills;
 	@Getter
 	public int experience;
+	@Getter
+	public int death;
 	
 	public GameData(SWPlayer player) {
 		this.player = player;
@@ -29,6 +31,10 @@ public class GameData implements IGameData{
 	
 	public void addExperience(int exp) {
 		this.experience += exp;
+	}
+	
+	public void addDeath() {
+		this.death = 1;
 	}
 	
 	public boolean hasKit() {
@@ -53,6 +59,7 @@ public class GameData implements IGameData{
 
 	@Override
 	public void save() {
+		getPlayer().addDeaths(getDeath());
 		getPlayer().addKills(getKills());
 		if(getPlayer().getTopKills() < getKills()) {
 			getPlayer().setTopKills(getKills());

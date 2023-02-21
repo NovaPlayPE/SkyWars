@@ -15,6 +15,7 @@ public class ArenaData implements IArenaData{
 	private String author;
 	private SWType type;
 	public ArrayList<Team> teams = new ArrayList<Team>();
+	public ArrayList<Vector3> loot = new ArrayList<Vector3>();
 	public int maxPlayers;
 	
 	public ArenaData(String id, int maxPlayers) {
@@ -48,6 +49,14 @@ public class ArenaData implements IArenaData{
 	
 	public ArrayList<Team> getTeams(){
 		return this.teams;
+	}
+	
+	public void addLoot(Vector3 pos) {
+		loot.add(pos);
+	}
+	
+	public ArrayList<Vector3> getLoot() {
+		return this.loot;
 	}
 	
 	public Object clone() throws CloneNotSupportedException

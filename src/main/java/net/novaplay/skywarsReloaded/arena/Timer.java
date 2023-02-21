@@ -30,7 +30,6 @@ public class Timer extends ArenaTimer<Arena> {
 
 	@Override
 	public void tickEnd(int second) {
-		// TODO Auto-generated method stub
 		
 	}
 

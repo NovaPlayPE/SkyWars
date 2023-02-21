@@ -1,5 +1,6 @@
 package net.novaplay.skywarsReloaded.maps;
 
+import java.util.List;
 import java.util.Map;
 
 import cn.nukkit.math.Vector3;
@@ -15,10 +16,11 @@ public class ArenaLoader {
 		Config config = new Config(SkyWars.get().getDataFolder() + "/arenas/" + worldname + ".yml", Config.YAML);
 		String author = config.getString("author");
 		int maxPlayers = config.getInt("maxPlayers");
-		String mapType = config.getString("type");
+		String mapType = config.getString("type"); // solo, doubles, squads
 		
 		ArenaData data = new ArenaData(worldname, maxPlayers);
 		data.setAuthor(author);
+		data.setMaxPlayers(maxPlayers);
 		
 		ConfigSection section = config.getSection("teams");
 		for(Map.Entry<String, Object> entry : section.getAll().entrySet()) {
@@ -31,6 +33,13 @@ public class ArenaLoader {
 			
 			Team team = new Team(settings, spawn, teamMaximum);
 			data.addTeam(team);
+		}
+		
+		List<String> loots = config.getList("loot");
+		for(String s : loots) {
+			String[] lootPos = s.split(";");
+			Vector3 loot = new Vector3(Integer.valueOf(lootPos[0]), Integer.valueOf(lootPos[1]), Integer.valueOf(lootPos[2]));
+			data.addLoot(loot);
 		}
 		
 		return data;
