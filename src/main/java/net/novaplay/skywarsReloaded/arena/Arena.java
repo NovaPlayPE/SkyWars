@@ -9,6 +9,7 @@ import cn.nukkit.Server;
 import cn.nukkit.block.Block;
 import cn.nukkit.block.BlockID;
 import cn.nukkit.item.Item;
+import cn.nukkit.item.ItemBucket;
 import cn.nukkit.level.Level;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.scheduler.Task;
@@ -24,6 +25,7 @@ import net.novaplay.api.utils.ChanceAPI;
 import net.novaplay.api.utils.Utils;
 import net.novaplay.core.NovaCore;
 import net.novaplay.core.bossbar.BossBar;
+import net.novaplay.core.item.ItemCrossbow;
 import net.novaplay.core.lang.Lang;
 import net.novaplay.core.player.NPlayer;
 import net.novaplay.skywarsReloaded.SWPlayer;
@@ -188,40 +190,38 @@ public class Arena extends ITeamArena<Team> {
 		Level l = chest.getLevel();
 		if (((SWParams) getParameters()).getSkyWarsMode() == SWType.NORMAL
 				|| ((SWParams) getParameters()).getSkyWarsMode() == SWType.RANKED) {
-			ChanceAPI api = new ChanceAPI();
-			api.add(new Chance[] { new Chance(Item.get(Item.AIR), 90), new Chance(Item.get(Item.AIR), 85),
+			ChanceAPI helmets = new ChanceAPI();
+			helmets.add(new Chance[] { new Chance(Item.get(Item.AIR), 90), new Chance(Item.get(Item.AIR), 85),
 					new Chance(Item.get(Item.AIR), 80), new Chance(Item.get(Item.LEATHER_CAP), 75),
 					new Chance(Item.get(Item.CHAIN_HELMET), 59), new Chance(Item.get(Item.IRON_HELMET), 46),
 					new Chance(Item.get(Item.GOLD_HELMET), 34), new Chance(Item.get(Item.IRON_HELMET), 29),
 					new Chance(Item.get(Item.DIAMOND_HELMET), 24), new Chance(Item.get(Item.NETHERITE_HELMET), 20) });
+			ChanceAPI chestplates = new ChanceAPI();
+			chestplates.add(new Chance[] {new Chance(Item.get(Item.AIR), 70), new Chance(Item.get(Item.LEATHER_TUNIC), 75),
+					new Chance(Item.get(Item.CHAIN_CHESTPLATE), 59), new Chance(Item.get(Item.IRON_CHESTPLATE), 46),
+					new Chance(Item.get(Item.GOLD_CHESTPLATE), 34), new Chance(Item.get(Item.DIAMOND_CHESTPLATE), 19),
+					new Chance(Item.get(Item.NETHERITE_CHESTPLATE), 11)});
+			ChanceAPI pants = new ChanceAPI();
+			pants.add(new Chance[] {new Chance(Item.get(Item.AIR), 80), new Chance(Item.get(Item.LEATHER_PANTS), 75),
+					new Chance(Item.get(Item.CHAIN_LEGGINGS), 59), new Chance(Item.get(Item.IRON_LEGGINGS), 46),
+					new Chance(Item.get(Item.GOLD_LEGGINGS), 34), new Chance(Item.get(Item.DIAMOND_LEGGINGS), 19),
+					new Chance(Item.get(Item.NETHERITE_LEGGINGS), 11)});
+			ChanceAPI boots = new ChanceAPI();
+			boots.add(new Chance[] {new Chance(Item.get(Item.AIR), 80), new Chance(Item.get(Item.LEATHER_BOOTS), 75),
+					new Chance(Item.get(Item.CHAIN_BOOTS), 59), new Chance(Item.get(Item.IRON_BOOTS), 46),
+					new Chance(Item.get(Item.GOLD_BOOTS), 34), new Chance(Item.get(Item.DIAMOND_BOOTS), 19),
+					new Chance(Item.get(Item.NETHERITE_BOOTS), 11)});
+			ChanceAPI tool = new ChanceAPI();
+			
+			
+			l.dropItem(chest, (Item) helmets.generateRandom());
+			l.dropItem(chest, (Item) chestplates.generateRandom());
+			l.dropItem(chest, (Item) pants.generateRandom());
+			l.dropItem(chest, (Item) boots.generateRandom());
+			l.dropItem(chest, getRandomItem());
+			l.dropItem(chest, getRandomBlock());
+			l.dropItem(chest, getRandomBlock());
 		}
-		;
-		ChestItem[] chestplate = new ChestItem[] { new ChestItem(Item.get(Item.AIR), 90),
-				new ChestItem(Item.get(Item.AIR), 85), new ChestItem(Item.get(Item.AIR), 80),
-				new ChestItem(Item.get(Item.LEATHER_TUNIC), 75), new ChestItem(Item.get(Item.CHAIN_CHESTPLATE), 59),
-				new ChestItem(Item.get(Item.IRON_CHESTPLATE), 46), new ChestItem(Item.get(Item.GOLD_CHESTPLATE), 34),
-				new ChestItem(Item.get(Item.IRON_CHESTPLATE), 19),
-				new ChestItem(Item.get(Item.DIAMOND_CHESTPLATE), 9) };
-		ChestItem[] pants = new ChestItem[] { new ChestItem(Item.get(Item.AIR), 90),
-				new ChestItem(Item.get(Item.AIR), 85), new ChestItem(Item.get(Item.AIR), 80),
-				new ChestItem(Item.get(Item.LEATHER_PANTS), 75), new ChestItem(Item.get(Item.CHAIN_LEGGINGS), 59),
-				new ChestItem(Item.get(Item.IRON_LEGGINGS), 46), new ChestItem(Item.get(Item.GOLD_LEGGINGS), 34),
-				new ChestItem(Item.get(Item.IRON_LEGGINGS), 19), new ChestItem(Item.get(Item.DIAMOND_LEGGINGS), 9) };
-		ChestItem[] boots = new ChestItem[] { new ChestItem(Item.get(Item.AIR), 90),
-				new ChestItem(Item.get(Item.AIR), 85), new ChestItem(Item.get(Item.AIR), 80),
-				new ChestItem(Item.get(Item.LEATHER_BOOTS), 75), new ChestItem(Item.get(Item.CHAIN_BOOTS), 59),
-				new ChestItem(Item.get(Item.IRON_BOOTS), 46), new ChestItem(Item.get(Item.GOLD_BOOTS), 34),
-				new ChestItem(Item.get(Item.IRON_BOOTS), 19), new ChestItem(Item.get(Item.DIAMOND_BOOTS), 9) };
-
-		ChestItem[] bow = new ChestItem[] { new ChestItem(Item.get(Item.BOW), 50),
-				new ChestItem(Item.get(Item.AIR), 50) };
-
-		// c.generateRandomHelmet(l,helmet);
-		c.generateRandomChestplate(l, chestplate);
-		c.generateRandomLeggings(l, pants);
-		c.generateRandomBoots(l, boots);
-
-		c.generateRandomWeapon(l, bow);
 	}
 
 	@Override
@@ -289,6 +289,8 @@ public class Arena extends ITeamArena<Team> {
 	public String[] itemarray = { "258", "259", "261", "262", "264", "265", "266", "267", "272", "273", "274", "275",
 			"277", "278", "279", "280", "287", "318", "297", "320", "322", "332", "344", "350", "364", "366", "357" };
 	public short[] blockarray = { 1, 2, 3, 4, 5 };
+	
+	public int[] toolArray = {Item.TNT, Item.ENDER_PEARL, Item.FLINT_AND_STEEL, Item.BREAD, Item.CARROT, Item.GOLDEN_APPLE,};
 
 	public Item getHelmetItem() {
 		return Item.get(armor1[Utils.mt_rand(0, armor1.length)], 0, 1);
