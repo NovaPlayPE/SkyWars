@@ -20,6 +20,7 @@ import net.novaplay.api.minigames.arena.MapType;
 import net.novaplay.api.minigames.voting.VotingManager;
 import net.novaplay.api.minigames.voting.VotingMap;
 import net.novaplay.api.player.GamePlayer;
+import net.novaplay.api.utils.ActivableItem;
 import net.novaplay.api.utils.Chance;
 import net.novaplay.api.utils.ChanceAPI;
 import net.novaplay.api.utils.Utils;
@@ -115,7 +116,7 @@ public class Arena extends ITeamArena<Team> {
 		return this.data;
 	}
 
-	public void voteScoreboard(Player p) {
+	public void waitScoreboard(Player p) {
 		Scoreboard board = new Scoreboard();
 		ScoreboardObjective obj = board.registerNewObjective("sw_" + this.id, Criteria.DUMMY);
 		obj.setDisplaySlot(DisplaySlot.SIDEBAR);
@@ -265,9 +266,19 @@ public class Arena extends ITeamArena<Team> {
 	}
 
 	@Override
-	public void processSpawn(Player p, GamePlayer pl) {
-		// TODO Auto-generated method stub
-
+	public void processSpawn(Player p, GamePlayer pla) {
+		SWPlayer pl = (SWPlayer)pla;
+		SkyWars.getBossBar().removePlayer(p);
+		p.removeAllEffects();
+		p.teleport(Server.getInstance().getLevelByName(waitLobby + "_" + id).getSafeSpawn());
+		bossBar.addPlayer(p);
+		bossBar.setText(p,"Arena: " + TextFormat.AQUA + "sw_"+id);
+		p.setGamemode(0);
+		p.getInventory().clearAll();
+		waitScoreboard(p);
+		ActivableItem leaveItem = new ActivableItem(Item.CLOCK, new String[] { "&l&eLEAVE", "&l&eВЫЙТИ" }, plaa -> {
+			leave(p, "lobby");
+		});
 	}
 
 	@Override
