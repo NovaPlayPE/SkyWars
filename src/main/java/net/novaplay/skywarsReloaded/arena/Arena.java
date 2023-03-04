@@ -279,6 +279,11 @@ public class Arena extends ITeamArena<Team> {
 		ActivableItem leaveItem = new ActivableItem(Item.CLOCK, new String[] { "&l&eLEAVE", "&l&eВЫЙТИ" }, plaa -> {
 			leave(p, "lobby");
 		});
+		if(PHASE == 0 || PHASE == 1 && time > 30) {
+			
+		} else if(PHASE == 1 && time <= 30 && time > 0) {
+			
+		}
 	}
 
 	@Override
