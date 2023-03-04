@@ -38,6 +38,7 @@ import net.novaplay.skywarsReloaded.manager.SkyWarsManager;
 import net.novaplay.skywarsReloaded.maps.ArenaData;
 import net.novaplay.skywarsReloaded.util.Chest;
 import net.novaplay.skywarsReloaded.util.ChestItem;
+import ru.ragnok123.gtscoreboard.GTScoreboard;
 import ru.ragnok123.gtscoreboard.scoreboard.Criteria;
 import ru.ragnok123.gtscoreboard.scoreboard.DisplaySlot;
 import ru.ragnok123.gtscoreboard.scoreboard.Scoreboard;
@@ -117,6 +118,7 @@ public class Arena extends ITeamArena<Team> {
 	}
 
 	public void waitScoreboard(Player p) {
+		GTScoreboard.removeScoreboard(p);
 		Scoreboard board = new Scoreboard();
 		ScoreboardObjective obj = board.registerNewObjective("sw_" + this.id, Criteria.DUMMY);
 		obj.setDisplaySlot(DisplaySlot.SIDEBAR);
@@ -143,6 +145,7 @@ public class Arena extends ITeamArena<Team> {
 					new String[] { String.valueOf(this.time) }));
 			obj.setScoreText("2", Lang.send(p, new String[] { "&fKit: %0", "&fКласс: %0" }, new String[] { kitName }));
 		});
+		GTScoreboard.sendScoreboard(p, board);
 	}
 	/*
 	 * SkyWars Players: 1/16
@@ -157,6 +160,7 @@ public class Arena extends ITeamArena<Team> {
 	 */
 
 	public void gameScoreboard(Player p) {
+		GTScoreboard.removeScoreboard(p);
 		String kitName = SkyWars.getPlayer(p).getGameData().getKit() != null
 				? TextFormat.GREEN + SkyWars.getPlayer(p).getGameData().getKit().getName()
 				: Lang.send(p, new String[] { "&cNONE", "&cОТСУТСТВУЕТ" });
@@ -164,21 +168,27 @@ public class Arena extends ITeamArena<Team> {
 		Scoreboard board = new Scoreboard();
 		ScoreboardObjective obj = board.registerNewObjective("sw_" + this.id, Criteria.DUMMY);
 		obj.setDisplaySlot(DisplaySlot.SIDEBAR);
-		obj.setDisplayName(Lang.send(p, new String[] { "&c---&2Map: &e%0&c---", "&c---&2Карта: &e%0&c---" },
-				new String[] { this.map }));
-		obj.registerScore("2",
-				Lang.send(p, new String[] { "&7>> &fKit: &b%0", "&7>> &fКласс: &b%0" }, new String[] { kitName }), 2);
+		obj.setDisplayName(SkyWars.boardDisplay);
+		obj.registerScore("6", Lang.send(p, new String[] { "&fPlayers: &a%0/%1", "&fИгроков: &a%0/%1" },
+				new String[] { String.valueOf(this.players.size()), String.valueOf(getMaxPlayers()) }), 6);
+		obj.registerScore("5", Lang.send(p, new String[] {"&fKills: &c0", "&fУбийств: &c0"}),5);
+		obj.registerScore("4", "  ",4);
+		obj.registerScore("3", Lang.send(p,new String[] {"&fRefill in 60s", "&fСундуки через 60с"}), 3);
+		obj.registerScore("2",Lang.send(p, new String[] { "&fKit: &b%0", "&fКласс: &b%0" }, new String[] { kitName }), 2);
 		obj.registerScore("1", " ", 1);
 		obj.registerScore("0", "  §ewww.nova-play.eu", 0);
-
+		board.addUpdater(b -> {
+			
+		});
+		GTScoreboard.sendScoreboard(p, board);
 	}
 
 	/*
-	 * SkyWars Players: 1/16
+	 * SKYWARS
+	 * Players left: 2/16
+	 * Kills: 3
 	 * 
-	 * Mode: INSANE
-	 * 
-	 * Starting in: 30s
+	 * Refill in: 60s
 	 * 
 	 * Kit: NONE
 	 * 
@@ -279,10 +289,16 @@ public class Arena extends ITeamArena<Team> {
 		ActivableItem leaveItem = new ActivableItem(Item.CLOCK, new String[] { "&l&eLEAVE", "&l&eВЫЙТИ" }, plaa -> {
 			leave(p, "lobby");
 		});
+		ActivableItem kitItem = new ActivableItem(Item.IRON_SWORD, new String[] { "&l&dKITS", "&l&dКЛАССЫ" }, player -> {
+			pl.kitMgr.showAllKits(pl);
+		});
 		if(PHASE == 0 || PHASE == 1 && time > 30) {
-			
+			p.getInventory().setItem(0, VotingManager.giveVoteItem(p, this.voting));
+			p.getInventory().setItem(4,kitItem);
+			p.getInventory().setItem(8,leaveItem);
 		} else if(PHASE == 1 && time <= 30 && time > 0) {
-			
+			p.getInventory().setItem(4,kitItem);
+			p.getInventory().setItem(8,leaveItem);
 		}
 	}
 
