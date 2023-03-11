@@ -45,6 +45,12 @@ import ru.ragnok123.gtscoreboard.scoreboard.Scoreboard;
 import ru.ragnok123.gtscoreboard.scoreboard.ScoreboardObjective;
 
 public class Arena extends ITeamArena<Team> {
+	
+	public static int REFILL_TIME = 60;
+	public static int REFILL_PHASE;
+	public static final int REFILL_PHASE_FIRST = 1;
+	public static final int REFILL_PHASE_SECOND = 2;
+	public static final int REFILL_PHASE_THIRD = 3;
 
 	public static String MODE_SOLO = "solo";
 	public static String MODE_DOUBLES = "doubles";
@@ -178,7 +184,14 @@ public class Arena extends ITeamArena<Team> {
 		obj.registerScore("1", " ", 1);
 		obj.registerScore("0", "  §ewww.nova-play.eu", 0);
 		board.addUpdater(b -> {
-			
+			obj.setScoreText("6", Lang.send(p, new String[] { "&fPlayers: &a%0/%1", "&fИгроков: &a%0/%1" },
+					new String[] { String.valueOf(this.players.size()), String.valueOf(getMaxPlayers()) }));
+			if(REFILL_PHASE <= REFILL_PHASE_THIRD) {
+				obj.setScoreText("3", Lang.send(p,new String[] {"&fRefill in %0s", "&fСундуки через %0с"}, new String[] {String.valueOf(REFILL_TIME)}));
+			} else {
+				obj.setScoreText("3", "        ");
+			}
+			obj.setScoreText("2",Lang.send(p, new String[] { "&fKit: &b%0", "&fКласс: &b%0" }, new String[] { kitName }));
 		});
 		GTScoreboard.sendScoreboard(p, board);
 	}
@@ -189,7 +202,6 @@ public class Arena extends ITeamArena<Team> {
 	 * Kills: 3
 	 * 
 	 * Refill in: 60s
-	 * 
 	 * Kit: NONE
 	 * 
 	 * www.nova-play.eu
