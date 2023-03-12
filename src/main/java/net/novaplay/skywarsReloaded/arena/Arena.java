@@ -46,11 +46,14 @@ import ru.ragnok123.gtscoreboard.scoreboard.ScoreboardObjective;
 
 public class Arena extends ITeamArena<Team> {
 	
-	public static int REFILL_TIME = 60;
-	public static int REFILL_PHASE;
-	public static final int REFILL_PHASE_FIRST = 1;
-	public static final int REFILL_PHASE_SECOND = 2;
-	public static final int REFILL_PHASE_THIRD = 3;
+	public int SW_TIME = 60;
+	public int SW_PHASE;
+	
+	public static final int GAME_PHASE_FIRST = 1;
+	public static final int GAME_PHASE_SECOND = 2;
+	public static final int GAME_PHASE_THIRD = 3;
+	public static final int GAME_PHASE_CLEAN = 4;
+	public static final int GAME_PHASE_DEATHMATCH = 5;
 
 	public static String MODE_SOLO = "solo";
 	public static String MODE_DOUBLES = "doubles";
@@ -102,7 +105,7 @@ public class Arena extends ITeamArena<Team> {
 
 	}
 
-	public void loadArenaLevel() {
+	protected void loadArenaLevel() {
 		try {
 			SkyWars.get().worldMgr.restartArena(this.map, this.id);
 			Server.getInstance().loadLevel(this.map + "_" + this.id);
@@ -111,7 +114,7 @@ public class Arena extends ITeamArena<Team> {
 		}
 	}
 
-	public void loadArenaData(ArenaData data) {
+	protected void loadArenaData(ArenaData data) {
 		this.data = data;
 		this.aliveTeams = new ArrayList<Team>(data.teams);
 		for(Vector3 loot : getData().getLoot()) {
@@ -186,8 +189,8 @@ public class Arena extends ITeamArena<Team> {
 		board.addUpdater(b -> {
 			obj.setScoreText("6", Lang.send(p, new String[] { "&fPlayers: &a%0/%1", "&fИгроков: &a%0/%1" },
 					new String[] { String.valueOf(this.players.size()), String.valueOf(getMaxPlayers()) }));
-			if(REFILL_PHASE <= REFILL_PHASE_THIRD) {
-				obj.setScoreText("3", Lang.send(p,new String[] {"&fRefill in %0s", "&fСундуки через %0с"}, new String[] {String.valueOf(REFILL_TIME)}));
+			if(SW_PHASE <= GAME_PHASE_THIRD) {
+				obj.setScoreText("3", Lang.send(p,new String[] {"&fRefill in %0s", "&fСундуки через %0с"}, new String[] {String.valueOf(SW_TIME)}));
 			} else {
 				obj.setScoreText("3", "        ");
 			}
@@ -281,14 +284,14 @@ public class Arena extends ITeamArena<Team> {
 	}
 
 	@Override
-	public void initGameData(GamePlayer p) {
+	protected void initGameData(GamePlayer p) {
 		SWPlayer player = (SWPlayer)p;
 		GameData data = new GameData(player);
 		player.setGameData(data);
 	}
 
 	@Override
-	public void processSpawn(Player p, GamePlayer pla) {
+	protected void processSpawn(Player p, GamePlayer pla) {
 		SWPlayer pl = (SWPlayer)pla;
 		SkyWars.getBossBar().removePlayer(p);
 		p.removeAllEffects();
@@ -315,7 +318,7 @@ public class Arena extends ITeamArena<Team> {
 	}
 
 	@Override
-	public void proccessSpectator(Player p, GamePlayer pl) {
+	protected void proccessSpectator(Player p, GamePlayer pl) {
 		// TODO Auto-generated method stub
 
 	}

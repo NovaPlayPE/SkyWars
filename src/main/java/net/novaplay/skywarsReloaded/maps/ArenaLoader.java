@@ -33,6 +33,7 @@ public class ArenaLoader {
 			
 			Team team = new Team(settings, spawn, teamMaximum);
 			data.addTeam(team);
+
 		}
 		
 		List<String> loots = config.getList("loot");
