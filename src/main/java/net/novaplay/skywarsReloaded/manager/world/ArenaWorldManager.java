@@ -11,7 +11,16 @@ public class ArenaWorldManager {
 
 	public ArenaWorldManager() {
 	}
-
+	
+	public void cleanDirectory(File dir) {
+		for (File file : dir.listFiles()) {
+			if (file.getName().equals("skywars_lobby")) {
+			} else {
+				file.delete();
+			}
+		}
+	}
+	
 	public void restartArena(String worldname, int id) throws IOException {
 		deleteWorld(worldname,id);
 		copyWorld(worldname, id);

@@ -35,15 +35,21 @@ import cn.nukkit.network.protocol.SetLocalPlayerAsInitializedPacket;
 import cn.nukkit.plugin.PluginBase;
 import cn.nukkit.scheduler.NukkitRunnable;
 import cn.nukkit.utils.Config;
+import cn.nukkit.utils.TextFormat;
 import net.novaplay.api.minigames.Minigame;
+import net.novaplay.api.minigames.arena.MapType;
 import net.novaplay.api.utils.ActivableItem;
+import net.novaplay.common.social.Party;
 import net.novaplay.core.NovaCore;
 import net.novaplay.core.Settings;
 import net.novaplay.core.bossbar.BossBar;
 import net.novaplay.core.entity.BasicNPC;
+import net.novaplay.core.event.NPCClickEvent;
 import net.novaplay.core.lang.Lang;
 import net.novaplay.core.player.NPlayer;
+import net.novaplay.core.social.PartyManager;
 import net.novaplay.skywarsReloaded.arena.Arena;
+import net.novaplay.skywarsReloaded.arena.SWParams;
 import net.novaplay.skywarsReloaded.manager.SkyWarsManager;
 import net.novaplay.skywarsReloaded.manager.world.ArenaWorldManager;
 import ru.ragnok123.gtscoreboard.GTScoreboard;
@@ -61,8 +67,6 @@ public class SkyWars extends Minigame{
 	public String prefix = "§f[§bSky§fWars] ";
 	public static String boardDisplay = "§l§bSKY§fWARS";
 	public static BossBar mainBar;
-	
-	public SkyWarsManager swManager;
 	public ArenaWorldManager worldMgr;
 	
 	public static HashMap<String, SWPlayer> sw_players = new HashMap<String, SWPlayer>();
@@ -74,6 +78,8 @@ public class SkyWars extends Minigame{
 		getServer().getPluginManager().registerEvents(this,this);
 		
 		worldMgr = new ArenaWorldManager();
+		worldMgr.cleanDirectory(new File(getServer().getDataPath()+"worlds/"));
+		arenaManager = new SkyWarsManager(this);
 	}
 	
 	public String getPrefix(String s) {
@@ -244,6 +250,66 @@ public class SkyWars extends Minigame{
 	}*/
 	
 	@EventHandler
+	public void handleNPC(NPCClickEvent ev) {
+		Player p = ev.getPlayer();
+		SWPlayer d = (SWPlayer) getPlayer(p.getName());
+		net.novaplay.core.entity.NPC npc = ev.getNPC();
+		if(npc.getNpcId().equals("kit")) {
+			d.kitMgr.showBuyMainMenu(d);
+		} else if(npc.getNpcId().contains("sw_type")) {
+			String type = npc.getNpcId();
+			if(PartyManager.isInParty(p)) {
+				Party party = PartyManager.getPartyByPlayer(p);
+				if(!party.isOwner(p.getName())) {
+					p.sendMessage(SkyWars.get().getPrefix("c") + Lang.send(p, new String[] {
+							"Sorry, but only party leader can decide to join the game",
+							"Увы, но только владелец парти может присоединить к игре"
+					}));
+				} else {
+					SWType typ = SWType.searchType(type);
+					SimpleFormMenu switcher = new SimpleFormMenu(typ.getFormTitle(), Lang.send(
+							p,
+							typ.getTranslations(),
+							new String[] {
+									String.valueOf(((SkyWarsManager) arenaManager).getAllPlayers(new SWParams(typ, MapType.SOLO))),
+									String.valueOf(((SkyWarsManager) arenaManager).getAllPlayers(new SWParams(typ, MapType.DOUBLES))),
+									String.valueOf(((SkyWarsManager) arenaManager).getAllPlayers(new SWParams(typ, MapType.SQUADS)))
+									}
+							));
+					addButtons(p,switcher,typ,party);
+					switcher.show(p);
+				}
+			} else {
+				SWType typ = SWType.searchType(type);
+				SimpleFormMenu switcher = new SimpleFormMenu(typ.getFormTitle(), Lang.send(
+						p,
+						typ.getTranslations(),
+						new String[] {
+								String.valueOf(((SkyWarsManager) arenaManager).getAllPlayers(new SWParams(typ, MapType.SOLO))),
+								String.valueOf(((SkyWarsManager) arenaManager).getAllPlayers(new SWParams(typ, MapType.DOUBLES))),
+								String.valueOf(((SkyWarsManager) arenaManager).getAllPlayers(new SWParams(typ, MapType.SQUADS)))
+								}));
+				addButtons(p,switcher,typ,null);
+				switcher.show(p);
+			}
+		}
+	}
+	
+	public void addButtons(Player player, SimpleFormMenu menu, SWType type, Party party) {
+		menu.addButton(TextFormat.BOLD + "" + TextFormat.LIGHT_PURPLE + "SOLO", new ButtonResponse() {
+			@Override
+			public void onResponse(Player player, Button button) {
+					SWParams params = new SWParams(type, MapType.SOLO);
+					if(party != null) {
+						getArenaManager().getAvailableArena(params,party).addParty(party);
+					} else {
+						getArenaManager().getAvailableArena(params).addPlayer(player);
+					}
+			}
+		});
+	}
+	
+	@EventHandler
 	public void antiRain(WeatherChangeEvent e) {
 		if(e.toWeatherState()) {
 			e.setCancelled();
@@ -268,21 +334,7 @@ public class SkyWars extends Minigame{
 		}
 		return status;
 	}
-	/*
-	public GameType getTypeByString(String str) {
-		if(str.equals("normal")) {
-			return GameType.NORMAL;
-		} else if(str.equals("insane")) {
-			return GameType.INSANE;
-		} else if(str.equals("normal_r")) {
-			return GameType.NORMAL_RANKED;
-		} else if(str.equals("insane_r")) {
-			return GameType.INSANE_RANKED;
-		} else if(str.equals("lucky")) {
-			return GameType.LUCKY;
-		}
-		return GameType.NORMAL;
-	}*/
+
 	
 	public String getNpcMode(String mode) {
 		String regime = "";

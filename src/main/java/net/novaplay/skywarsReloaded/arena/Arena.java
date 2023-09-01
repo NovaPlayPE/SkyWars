@@ -2,6 +2,7 @@ package net.novaplay.skywarsReloaded.arena;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 
 import cn.nukkit.Player;
@@ -58,6 +59,7 @@ public class Arena extends ITeamArena<Team> {
 	public static String MODE_SOLO = "solo";
 	public static String MODE_DOUBLES = "doubles";
 	public static String MODE_SQUADS = "squads";
+	public static String MODE_MEGA = "mega";
 
 	public int maxPlayers = 16;
 	public String map = "Voting";
@@ -136,7 +138,7 @@ public class Arena extends ITeamArena<Team> {
 				new String[] { String.valueOf(this.players.size()), String.valueOf(getMaxPlayers()) }), 8);
 		obj.registerScore("7", "    ", 7);
 		obj.registerScore("6", Lang.send(p, new String[] { "&fMode: &a%0", "&fРежим: &a%0" },
-				new String[] { ((SWParams) getParameters()).getMode() }), 6);
+				new String[] { ((SWParams) getParameters()).getSkyWarsMode().toString() }), 6);
 		obj.registerScore("5", "   ", 5);
 		obj.registerScore("4", Lang.send(p, new String[] { "&fStarting in &a60s", "&fНачало через &a60с" }), 4);
 		obj.registerScore("3", "  ", 3);
@@ -157,7 +159,8 @@ public class Arena extends ITeamArena<Team> {
 		GTScoreboard.sendScoreboard(p, board);
 	}
 	/*
-	 * SkyWars Players: 1/16
+	 * SkyWars 
+	 * Players: 1/16
 	 * 
 	 * Mode: INSANE
 	 * 
@@ -203,6 +206,8 @@ public class Arena extends ITeamArena<Team> {
 	 * SKYWARS
 	 * Players left: 2/16
 	 * Kills: 3
+	 * 
+	 * Mode: INSANE
 	 * 
 	 * Refill in: 60s
 	 * Kit: NONE
