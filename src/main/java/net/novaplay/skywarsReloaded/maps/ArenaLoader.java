@@ -43,6 +43,13 @@ public class ArenaLoader {
 			data.addLoot(loot);
 		}
 		
+		List<String> lloots = config.getList("lloot");
+		for(String s : lloots) {
+			String[] llootPos = s.split(";");
+			Vector3 lloot = new Vector3(Integer.valueOf(llootPos[0]), Integer.valueOf(llootPos[1]), Integer.valueOf(llootPos[2]));
+			data.addLuckyLoot(lloot);
+		}
+		
 		return data;
 	}
 	
